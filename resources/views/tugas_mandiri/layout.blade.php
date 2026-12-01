@@ -64,9 +64,9 @@
     <aside class="sidebar no-print">
         <div>
             <div class="sidebar-brand">
-                <div class="sidebar-logo">IS</div>
+                <div class="sidebar-logo">AG</div>
                 <div>
-                    <div class="sidebar-title">INVENTARIS LAB</div>
+                    <div class="sidebar-title">ARGHOST TCG</div>
                     <div class="sidebar-sub">Admin Panel (MySQL)</div>
                 </div>
             </div>
@@ -118,7 +118,7 @@
         @yield('content')
 
         <footer class="no-print" style="margin-top: 28px; padding-top: 14px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; display: flex; justify-content: space-between;">
-            <span>Sistem Informasi Inventaris Lab Komputer</span>
+            <span>ARGHOST TCG &mdash; Sistem Manajemen Stok &amp; Laporan</span>
             <span>Laravel &amp; MySQL &bull; v1.0</span>
         </footer>
     </main>

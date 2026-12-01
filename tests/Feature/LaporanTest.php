@@ -71,33 +71,36 @@ class LaporanTest extends TestCase
         $this->actingAs($admin);
 
         $this->get('/inventaris/admin')->assertStatus(200)->assertSee('Dashboard');
-        $this->get('/inventaris/admin/stok')->assertStatus(200)->assertSee('INV-LAB-001');
+        $this->get('/inventaris/admin/stok')->assertStatus(200)->assertSee('RA02-EN001');
 
-        // Tambah barang baru
+        // Tambah produk TCG baru
         $this->post('/inventaris/admin/stok', [
-            'kode' => 'INV-LAB-099',
-            'nama' => 'Webcam Logitech C920',
-            'kategori' => 'Aksesoris',
-            'supplier' => 'Toko Jaya',
-            'kondisi' => 'Baik',
-            'stok' => 6,
-            'harga' => 1100000,
-            'deskripsi' => 'Webcam ruang lab',
+            'kode' => 'RA01-EN099',
+            'nama' => 'Effect Veiler',
+            'kategori' => 'Singles',
+            'set_booster' => 'Rarity Collection 2',
+            'rarity' => 'Ultra Rare',
+            'tipe_kartu' => 'Monster',
+            'supplier' => 'Kolektor Lokal',
+            'kondisi' => 'Near Mint',
+            'stok' => 5,
+            'harga' => 75000,
+            'deskripsi' => 'Handtrap Level 1 Light Spellcaster',
         ])->assertRedirect('/inventaris/admin/stok');
 
-        $this->assertDatabaseHas('inventaris_items', ['kode' => 'INV-LAB-099', 'stok' => 6]);
+        $this->assertDatabaseHas('inventaris_items', ['kode' => 'RA01-EN099', 'stok' => 5]);
 
-        // Update barang
-        $item = InventarisItem::where('kode', 'INV-LAB-099')->first();
+        // Update produk
+        $item = InventarisItem::where('kode', 'RA01-EN099')->first();
         $this->put('/inventaris/admin/stok/' . $item->id, [
-            'kondisi' => 'Perlu Perbaikan',
-            'stok' => 4,
-            'harga' => 1100000,
+            'kondisi' => 'Lightly Played',
+            'stok' => 3,
+            'harga' => 65000,
         ])->assertRedirect('/inventaris/admin/stok');
 
-        $this->assertDatabaseHas('inventaris_items', ['id' => $item->id, 'stok' => 4, 'kondisi' => 'Perlu Perbaikan']);
+        $this->assertDatabaseHas('inventaris_items', ['id' => $item->id, 'stok' => 3, 'kondisi' => 'Lightly Played']);
 
-        // Hapus barang
+        // Hapus produk
         $this->delete('/inventaris/admin/stok/' . $item->id)
             ->assertRedirect('/inventaris/admin/stok');
         $this->assertDatabaseMissing('inventaris_items', ['id' => $item->id]);
@@ -108,22 +111,22 @@ class LaporanTest extends TestCase
         $admin = User::where('username', 'admin')->first();
         $this->actingAs($admin);
 
-        $this->get('/inventaris/admin/laporan?kategori=Jaringan&kondisi=Baik')
+        $this->get('/inventaris/admin/laporan?kategori=Sealed%20Box&kondisi=Brand%20New%20Sealed')
             ->assertStatus(200)
-            ->assertSee('INV-LAB-003')
-            ->assertDontSee('INV-LAB-001');
+            ->assertSee('BOX-RC02')
+            ->assertDontSee('RA02-EN001');
 
         $pdf = $this->get('/inventaris/admin/laporan/pdf?mode=download');
         $pdf->assertStatus(200);
         $pdf->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF-', $pdf->getContent());
 
-        $csv = $this->get('/inventaris/admin/laporan/excel?kondisi=Baik');
+        $csv = $this->get('/inventaris/admin/laporan/excel?kondisi=Near%20Mint');
         $csv->assertStatus(200);
         $content = $csv->streamedContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
-        $this->assertStringContainsString('INV-LAB-001', $content);
-        $this->assertStringContainsString('TOTAL NILAI ASET (Rp)', $content);
+        $this->assertStringContainsString('RA02-EN001', $content);
+        $this->assertStringContainsString('TOTAL NILAI ASET STOK (Rp)', $content);
     }
 
     public function test_modul_16_detail_normal_exception_dan_404(): void
@@ -131,23 +134,23 @@ class LaporanTest extends TestCase
         $admin = User::where('username', 'admin')->first();
         $this->actingAs($admin);
 
-        // 1. Positive Test: Detail barang valid
-        $this->get('/inventaris/admin/stok/INV-LAB-001')
+        // 1. Positive Test: Detail kartu valid (3 * 450.000 = 1.350.000)
+        $this->get('/inventaris/admin/stok/RA02-EN001')
             ->assertStatus(200)
-            ->assertSee('PC Desktop Workstation Core i7')
-            ->assertSee('250.000.000');
+            ->assertSee('Blue-Eyes White Dragon')
+            ->assertSee('1.350.000');
 
         // 2. Exception Test: Stok bernilai 0 tertangkap try-catch tanpa crash
         InventarisItem::create([
-            'kode' => 'INV-NOL-001',
-            'nama' => 'Kabel LAN Habis',
-            'kategori' => 'Jaringan',
-            'kondisi' => 'Baik',
+            'kode' => 'RA02-NOL01',
+            'nama' => 'Dark Ruler No More',
+            'kategori' => 'Singles',
+            'kondisi' => 'Near Mint',
             'stok' => 0,
-            'harga' => 50000,
+            'harga' => 90000,
         ]);
 
-        $this->get('/inventaris/admin/stok/INV-NOL-001')
+        $this->get('/inventaris/admin/stok/RA02-NOL01')
             ->assertStatus(200)
             ->assertSee('bernilai 0');
 

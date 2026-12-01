@@ -15,7 +15,7 @@ class InventarisAdminController extends Controller
         $totalJenis = $items->count();
         $totalUnit = $items->sum('stok');
         $totalNilaiAset = $items->sum(fn ($item) => $item->stok * $item->harga);
-        $perluPerhatian = $items->filter(fn ($item) => $item->kondisi !== 'Baik' || $item->stok <= 3)->count();
+        $perluPerhatian = $items->filter(fn ($item) => $item->kondisi === 'Damaged' || $item->stok <= 3)->count();
 
         $kategoriRingkasan = $items->groupBy('kategori')->map(function ($group, $kategori) {
             return [
@@ -52,8 +52,11 @@ class InventarisAdminController extends Controller
             'kode' => ['required', 'string', 'max:50', 'unique:inventaris_items,kode'],
             'nama' => ['required', 'string', 'max:255'],
             'kategori' => ['required', 'string', 'max:100'],
+            'set_booster' => ['nullable', 'string', 'max:120'],
+            'rarity' => ['nullable', 'string', 'max:100'],
+            'tipe_kartu' => ['nullable', 'string', 'max:80'],
             'supplier' => ['nullable', 'string', 'max:150'],
-            'kondisi' => ['required', 'in:Baik,Perlu Perbaikan,Rusak'],
+            'kondisi' => ['required', 'in:Near Mint,Lightly Played,Brand New Sealed,Damaged'],
             'stok' => ['required', 'integer', 'min:0'],
             'harga' => ['required', 'integer', 'min:0'],
             'deskripsi' => ['nullable', 'string'],
@@ -62,13 +65,13 @@ class InventarisAdminController extends Controller
         InventarisItem::create($validated);
 
         return redirect('/inventaris/admin/stok')
-            ->with('success', 'Barang inventaris berhasil ditambahkan ke database.');
+            ->with('success', 'Produk TCG berhasil ditambahkan ke database.');
     }
 
     public function update(Request $request, InventarisItem $item)
     {
         $validated = $request->validate([
-            'kondisi' => ['required', 'in:Baik,Perlu Perbaikan,Rusak'],
+            'kondisi' => ['required', 'in:Near Mint,Lightly Played,Brand New Sealed,Damaged'],
             'stok' => ['required', 'integer', 'min:0'],
             'harga' => ['required', 'integer', 'min:0'],
             'deskripsi' => ['nullable', 'string'],
@@ -77,7 +80,7 @@ class InventarisAdminController extends Controller
         $item->update($validated);
 
         return redirect('/inventaris/admin/stok')
-            ->with('success', "Data barang {$item->kode} berhasil diperbarui.");
+            ->with('success', "Data produk {$item->kode} berhasil diperbarui.");
     }
 
     public function destroy(InventarisItem $item)
@@ -86,7 +89,7 @@ class InventarisAdminController extends Controller
         $item->delete();
 
         return redirect('/inventaris/admin/stok')
-            ->with('success', "Barang {$kode} berhasil dihapus.");
+            ->with('success', "Produk {$kode} berhasil dihapus.");
     }
 
     public function show(Request $request, string $kode)
@@ -94,13 +97,13 @@ class InventarisAdminController extends Controller
         $item = InventarisItem::where('kode', $kode)->first();
 
         if (!$item) {
-            Log::warning("Percobaan akses kode inventaris tidak terdaftar: {$kode}");
-            abort(404, "Barang dengan kode {$kode} tidak ditemukan di database inventaris.");
+            Log::warning("Percobaan akses kode kartu/produk tidak terdaftar: {$kode}");
+            abort(404, "Produk TCG dengan kode {$kode} tidak ditemukan di database.");
         }
 
         if ($request->query('debug') === '1') {
             dd([
-                'INFO_DEBUG' => 'Memeriksa data inventaris sebelum perhitungan aset',
+                'INFO_DEBUG' => 'Memeriksa data produk TCG sebelum perhitungan nilai stok',
                 'kode' => $kode,
                 'item' => $item->toArray(),
             ]);
@@ -108,12 +111,12 @@ class InventarisAdminController extends Controller
 
         try {
             if ($item->stok <= 0 || $item->harga <= 0) {
-                throw new \Exception("Stok atau harga barang {$item->kode} bernilai 0. Total nilai aset tidak dapat dihitung.");
+                throw new \Exception("Stok atau harga produk {$item->kode} bernilai 0. Total nilai stok tidak dapat dihitung.");
             }
 
             $total_nilai = $item->stok * $item->harga;
 
-            Log::info("Berhasil menghitung nilai aset inventaris {$kode}", [
+            Log::info("Berhasil menghitung nilai stok produk {$kode}", [
                 'stok' => $item->stok,
                 'total_nilai' => $total_nilai,
             ]);
@@ -124,7 +127,7 @@ class InventarisAdminController extends Controller
                 'pesan_error' => null,
             ]);
         } catch (\Throwable $e) {
-            Log::error("Error perhitungan aset inventaris {$kode}: " . $e->getMessage(), [
+            Log::error("Error perhitungan nilai stok {$kode}: " . $e->getMessage(), [
                 'file' => $e->getFile(),
                 'baris' => $e->getLine(),
             ]);

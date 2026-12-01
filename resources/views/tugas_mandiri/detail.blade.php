@@ -1,6 +1,6 @@
 @extends('tugas_mandiri.layout')
 
-@section('title', 'Detail Barang - Inventory System')
+@section('title', 'Detail Produk TCG - ARGHOST Admin')
 
 @section('head')
 <style>
@@ -16,8 +16,8 @@
 
 @section('content')
 <div class="page-header">
-    <h1>Detail Aset Inventaris: {{ $item->kode }}</h1>
-    <p>Pemeriksaan detail barang, perhitungan nilai aset, dan error handling</p>
+    <h1>Detail Produk TCG: {{ $item->kode }}</h1>
+    <p>Informasi lengkap kartu/produk, perhitungan total nilai stok, dan penanganan error</p>
 </div>
 
 <div class="card">
@@ -30,11 +30,11 @@
 
     <div class="detail-grid">
         <div class="detail-item">
-            <span>Kode Aset</span>
+            <span>Kode Kartu / Produk</span>
             <b>{{ $item->kode }}</b>
         </div>
         <div class="detail-item">
-            <span>Nama Barang</span>
+            <span>Nama Produk</span>
             <b>{{ $item->nama }}</b>
         </div>
         <div class="detail-item">
@@ -42,8 +42,12 @@
             <b>{{ $item->kategori }}</b>
         </div>
         <div class="detail-item">
-            <span>Supplier</span>
-            <b>{{ $item->supplier ?? '-' }}</b>
+            <span>Set / Booster</span>
+            <b>{{ $item->set_booster ?? '-' }}</b>
+        </div>
+        <div class="detail-item">
+            <span>Rarity &amp; Tipe</span>
+            <b>{{ $item->rarity ?? '-' }} ({{ $item->tipe_kartu ?? '-' }})</b>
         </div>
         <div class="detail-item">
             <span>Kondisi</span>
@@ -57,15 +61,11 @@
             <span>Harga Satuan</span>
             <b>Rp {{ number_format($item->harga, 0, ',', '.') }}</b>
         </div>
-        <div class="detail-item">
-            <span>Deskripsi</span>
-            <b>{{ $item->deskripsi ?? '-' }}</b>
-        </div>
     </div>
 
     @if (!$pesan_error)
         <div class="alert-ok-box">
-            <b>Total Nilai Aset Barang Ini:</b> Rp {{ number_format($total_nilai, 0, ',', '.') }}
+            <b>Total Nilai Stok Produk Ini:</b> Rp {{ number_format($total_nilai, 0, ',', '.') }}
         </div>
     @endif
 

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Dokumen Resmi Laporan Inventaris Lab</title>
+    <title>Dokumen Resmi Laporan Stok ARGHOST TCG</title>
     <style>
         body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 11px; color: #222; }
         .kop-surat { text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 16px; }
@@ -13,7 +13,7 @@
         .meta-info td { padding: 3px 0; border: none; }
         .data-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         .data-table th, .data-table td { border: 1px solid #333; padding: 7px; text-align: left; }
-        .data-table th { background-color: #1a365d; color: #ffffff; text-align: center; }
+        .data-table th { background-color: #111827; color: #ffffff; text-align: center; }
         .text-center { text-align: center; }
         .text-right { text-align: right; }
         .total-row { background-color: #f2f2f2; font-weight: bold; }
@@ -23,11 +23,11 @@
     </style>
 </head>
 <body>
-    <!-- KOP SURAT INSTANSI -->
+    <!-- KOP SURAT INSTANSI / TOKO -->
     <div class="kop-surat">
-        <h2>Laboratorium Komputer Teknik Informatika</h2>
-        <h4>Laporan Rekapitulasi Inventaris &amp; Kondisi Aset Barang</h4>
-        <p>Jl. Pendidikan Raya No. 10, Gedung Fakultas Ilmu Komputer | Email: lab.ti@kampus.ac.id</p>
+        <h2>ARGHOST TCG STORE &amp; INVENTORY</h2>
+        <h4>Laporan Rekapitulasi Stok Kartu &amp; Produk Yu-Gi-Oh! TCG</h4>
+        <p>Tangerang Selatan | Website: https://cardghost.my.id | Email: admin@arghost-tcg.id</p>
     </div>
 
     <!-- INFORMASI LAPORAN -->
@@ -42,7 +42,7 @@
             <td><b>Filter Kondisi</b></td>
             <td>: {{ $kondisi_aktif }}</td>
             <td><b>Status Dokumen</b></td>
-            <td>: Resmi (Sistem Inventaris Lab)</td>
+            <td>: Resmi (Sistem Inventaris ARGHOST TCG)</td>
         </tr>
     </table>
 
@@ -50,14 +50,15 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th style="width: 5%;">No</th>
-                <th style="width: 13%;">Kode Aset</th>
-                <th style="width: 26%;">Nama Barang</th>
-                <th style="width: 14%;">Kategori</th>
+                <th style="width: 4%;">No</th>
+                <th style="width: 11%;">Kode</th>
+                <th style="width: 23%;">Nama Produk</th>
+                <th style="width: 11%;">Kategori</th>
+                <th style="width: 13%;">Set / Booster</th>
                 <th style="width: 12%;">Kondisi</th>
-                <th style="width: 8%;">Jumlah</th>
-                <th style="width: 11%;">Harga Satuan</th>
-                <th style="width: 11%;">Total Nilai</th>
+                <th style="width: 6%;">Stok</th>
+                <th style="width: 10%;">Harga</th>
+                <th style="width: 10%;">Total Nilai</th>
             </tr>
         </thead>
         <tbody>
@@ -67,6 +68,7 @@
                     <td class="text-center">{{ $item['kode'] }}</td>
                     <td>{{ $item['nama'] }}</td>
                     <td class="text-center">{{ $item['kategori'] }}</td>
+                    <td class="text-center">{{ $item['set_booster'] }}</td>
                     <td class="text-center">{{ $item['kondisi'] }}</td>
                     <td class="text-center">{{ $item['jumlah'] }}</td>
                     <td class="text-right">Rp {{ number_format($item['harga'], 0, ',', '.') }}</td>
@@ -74,11 +76,11 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="text-center">Tidak ada data inventaris yang sesuai filter.</td>
+                    <td colspan="9" class="text-center">Tidak ada data produk yang sesuai filter.</td>
                 </tr>
             @endforelse
             <tr class="total-row">
-                <td colspan="5" class="text-right">Total Unit Keseluruhan (Baik: {{ $rekap['unit_baik'] }} | Bermasalah: {{ $rekap['unit_bermasalah'] }})</td>
+                <td colspan="6" class="text-right">Total Unit Stok (Prima: {{ $rekap['unit_baik'] }} | LP/Damaged: {{ $rekap['unit_bermasalah'] }})</td>
                 <td class="text-center">{{ $rekap['total_unit'] }}</td>
                 <td class="text-right">TOTAL ASET</td>
                 <td class="text-right">Rp {{ number_format($rekap['total_nilai'], 0, ',', '.') }}</td>
@@ -91,13 +93,13 @@
         <tr>
             <td>
                 Mengetahui,<br>
-                <b>Kepala Laboratorium</b>
+                <b>Owner ARGHOST TCG</b>
                 <div class="ruang-ttd"></div>
                 <u><b>( ........................................ )</b></u>
             </td>
             <td>
                 Tangerang Selatan, {{ $tanggal_cetak }}<br>
-                <b>Staf Pengelola Inventaris</b>
+                <b>Admin Gudang &amp; Stok</b>
                 <div class="ruang-ttd"></div>
                 <u><b>( ........................................ )</b></u>
             </td>

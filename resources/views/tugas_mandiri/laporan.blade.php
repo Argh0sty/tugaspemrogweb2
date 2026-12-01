@@ -1,6 +1,6 @@
 @extends('tugas_mandiri.layout')
 
-@section('title', 'Laporan & Export - Inventory System')
+@section('title', 'Laporan & Export - ARGHOST TCG Admin')
 
 @section('head')
 <style>
@@ -21,9 +21,9 @@
     .text-right { text-align: right; }
 
     .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; display: inline-block; }
-    .bg-baik { background: #dcfce7; color: #166534; }
-    .bg-perbaikan { background: #fef3c7; color: #92400e; }
-    .bg-rusak { background: #fee2e2; color: #991b1b; }
+    .bg-prima { background: #dcfce7; color: #166534; }
+    .bg-lp { background: #fef3c7; color: #92400e; }
+    .bg-damaged { background: #fee2e2; color: #991b1b; }
 
     .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; }
     .summary-card { background: #f0f9ff; border-left: 4px solid #0284c7; padding: 14px; border-radius: 8px; }
@@ -34,7 +34,7 @@
 
 @section('content')
 <div class="page-header">
-    <h1>Laporan Inventaris Aset Laboratorium</h1>
+    <h1>Laporan Stok &amp; Aset ARGHOST TCG</h1>
     <p>Filter aktif &mdash; Kategori: <b>{{ $kategori_aktif }}</b> | Kondisi: <b>{{ $kondisi_aktif }}</b></p>
 </div>
 
@@ -51,17 +51,20 @@
             <label><b>Kategori:</b></label>
             <select name="kategori">
                 <option value="Semua" {{ $kategori_aktif == 'Semua' ? 'selected' : '' }}>Semua Kategori</option>
-                <option value="Perangkat Keras" {{ $kategori_aktif == 'Perangkat Keras' ? 'selected' : '' }}>Perangkat Keras</option>
-                <option value="Jaringan" {{ $kategori_aktif == 'Jaringan' ? 'selected' : '' }}>Jaringan</option>
-                <option value="Aksesoris" {{ $kategori_aktif == 'Aksesoris' ? 'selected' : '' }}>Aksesoris</option>
+                <option value="Singles" {{ $kategori_aktif == 'Singles' ? 'selected' : '' }}>Singles</option>
+                <option value="Sealed Box" {{ $kategori_aktif == 'Sealed Box' ? 'selected' : '' }}>Sealed Box</option>
+                <option value="Booster Pack" {{ $kategori_aktif == 'Booster Pack' ? 'selected' : '' }}>Booster Pack</option>
+                <option value="Core Deck" {{ $kategori_aktif == 'Core Deck' ? 'selected' : '' }}>Core Deck</option>
+                <option value="Accessories" {{ $kategori_aktif == 'Accessories' ? 'selected' : '' }}>Accessories</option>
             </select>
 
             <label><b>Kondisi:</b></label>
             <select name="kondisi">
                 <option value="Semua" {{ $kondisi_aktif == 'Semua' ? 'selected' : '' }}>Semua Kondisi</option>
-                <option value="Baik" {{ $kondisi_aktif == 'Baik' ? 'selected' : '' }}>Baik</option>
-                <option value="Perlu Perbaikan" {{ $kondisi_aktif == 'Perlu Perbaikan' ? 'selected' : '' }}>Perlu Perbaikan</option>
-                <option value="Rusak" {{ $kondisi_aktif == 'Rusak' ? 'selected' : '' }}>Rusak</option>
+                <option value="Near Mint" {{ $kondisi_aktif == 'Near Mint' ? 'selected' : '' }}>Near Mint</option>
+                <option value="Lightly Played" {{ $kondisi_aktif == 'Lightly Played' ? 'selected' : '' }}>Lightly Played</option>
+                <option value="Brand New Sealed" {{ $kondisi_aktif == 'Brand New Sealed' ? 'selected' : '' }}>Brand New Sealed</option>
+                <option value="Damaged" {{ $kondisi_aktif == 'Damaged' ? 'selected' : '' }}>Damaged</option>
             </select>
 
             <button type="submit" class="btn btn-filter">Terapkan Filter</button>
@@ -79,12 +82,13 @@
         <thead>
             <tr>
                 <th class="text-center">No</th>
-                <th>Kode Aset</th>
-                <th>Nama Barang</th>
+                <th>Kode Kartu</th>
+                <th>Nama Produk</th>
                 <th>Kategori</th>
-                <th>Supplier</th>
+                <th>Set / Booster</th>
+                <th>Rarity</th>
                 <th class="text-center">Kondisi</th>
-                <th class="text-center">Jumlah</th>
+                <th class="text-center">Stok</th>
                 <th class="text-right">Harga Satuan</th>
                 <th class="text-right">Total Nilai</th>
             </tr>
@@ -96,14 +100,15 @@
                     <td><b>{{ $item['kode'] }}</b></td>
                     <td>{{ $item['nama'] }}</td>
                     <td>{{ $item['kategori'] }}</td>
-                    <td>{{ $item['supplier'] }}</td>
+                    <td>{{ $item['set_booster'] }}</td>
+                    <td>{{ $item['rarity'] }}</td>
                     <td class="text-center">
-                        @if ($item['kondisi'] === 'Baik')
-                            <span class="badge bg-baik">Baik</span>
-                        @elseif ($item['kondisi'] === 'Perlu Perbaikan')
-                            <span class="badge bg-perbaikan">Perlu Perbaikan</span>
+                        @if (in_array($item['kondisi'], ['Near Mint', 'Brand New Sealed']))
+                            <span class="badge bg-prima">{{ $item['kondisi'] }}</span>
+                        @elseif ($item['kondisi'] === 'Lightly Played')
+                            <span class="badge bg-lp">{{ $item['kondisi'] }}</span>
                         @else
-                            <span class="badge bg-rusak">Rusak</span>
+                            <span class="badge bg-damaged">{{ $item['kondisi'] }}</span>
                         @endif
                     </td>
                     <td class="text-center">{{ $item['jumlah'] }} Unit</td>
@@ -112,7 +117,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="text-center">Tidak ada data inventaris yang sesuai dengan filter.</td>
+                    <td colspan="10" class="text-center">Tidak ada data produk yang sesuai dengan filter.</td>
                 </tr>
             @endforelse
         </tbody>
@@ -120,19 +125,19 @@
 
     <div class="summary-grid">
         <div class="summary-card">
-            <span>Total Jenis Barang</span>
-            <b>{{ $rekap['total_jenis'] }} Jenis</b>
+            <span>Total Jenis Produk</span>
+            <b>{{ $rekap['total_jenis'] }} Produk</b>
         </div>
         <div class="summary-card">
-            <span>Total Unit Keseluruhan</span>
+            <span>Total Unit Stok</span>
             <b>{{ $rekap['total_unit'] }} Unit</b>
         </div>
         <div class="summary-card">
-            <span>Unit Kondisi Baik / Bermasalah</span>
-            <b>{{ $rekap['unit_baik'] }} Baik / {{ $rekap['unit_bermasalah'] }} Bermasalah</b>
+            <span>Stok Prima (NM/Sealed) / Lainnya</span>
+            <b>{{ $rekap['unit_baik'] }} Prima / {{ $rekap['unit_bermasalah'] }} LP-Dmg</b>
         </div>
         <div class="summary-card">
-            <span>Total Nilai Aset</span>
+            <span>Total Nilai Aset Stok</span>
             <b>Rp {{ number_format($rekap['total_nilai'], 0, ',', '.') }}</b>
         </div>
     </div>

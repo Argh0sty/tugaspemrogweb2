@@ -9,7 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class InventarisLaporanController extends Controller
 {
     /**
-     * Ambil data inventaris dari MySQL berdasarkan filter kategori & kondisi.
+     * Ambil data stok TCG dari MySQL berdasarkan filter kategori & kondisi.
      */
     private function ambilDataInventaris($kategori = 'Semua', $kondisi = 'Semua')
     {
@@ -28,7 +28,8 @@ class InventarisLaporanController extends Controller
                 'kode' => $item->kode,
                 'nama' => $item->nama,
                 'kategori' => $item->kategori,
-                'supplier' => $item->supplier ?? '-',
+                'set_booster' => $item->set_booster ?? '-',
+                'rarity' => $item->rarity ?? '-',
                 'kondisi' => $item->kondisi,
                 'jumlah' => $item->stok,
                 'harga' => $item->harga,
@@ -37,24 +38,24 @@ class InventarisLaporanController extends Controller
     }
 
     /**
-     * Hitung ringkasan total unit, total nilai aset, dan total per kondisi.
+     * Hitung ringkasan total unit, total nilai aset, dan status kondisi.
      */
     private function hitungRekap(array $inventaris)
     {
         $total_unit = 0;
         $total_nilai = 0;
-        $unit_baik = 0;
-        $unit_bermasalah = 0;
+        $unit_prima = 0;
+        $unit_non_prima = 0;
 
         foreach ($inventaris as $item) {
             $subtotal = $item['jumlah'] * $item['harga'];
             $total_unit += $item['jumlah'];
             $total_nilai += $subtotal;
 
-            if ($item['kondisi'] === 'Baik') {
-                $unit_baik += $item['jumlah'];
+            if (in_array($item['kondisi'], ['Near Mint', 'Brand New Sealed'], true)) {
+                $unit_prima += $item['jumlah'];
             } else {
-                $unit_bermasalah += $item['jumlah'];
+                $unit_non_prima += $item['jumlah'];
             }
         }
 
@@ -62,12 +63,12 @@ class InventarisLaporanController extends Controller
             'total_jenis' => count($inventaris),
             'total_unit' => $total_unit,
             'total_nilai' => $total_nilai,
-            'unit_baik' => $unit_baik,
-            'unit_bermasalah' => $unit_bermasalah,
+            'unit_baik' => $unit_prima,
+            'unit_bermasalah' => $unit_non_prima,
         ];
     }
 
-    // 1. Halaman Utama Laporan Inventaris (/tugas-mandiri/admin/laporan)
+    // 1. Halaman Utama Laporan Stok TCG (/inventaris/admin/laporan)
     public function index(Request $request)
     {
         $kategori = $request->query('kategori', 'Semua');
@@ -84,7 +85,7 @@ class InventarisLaporanController extends Controller
         ]);
     }
 
-    // 2. Export PDF Dokumen Resmi (/tugas-mandiri/admin/laporan/pdf)
+    // 2. Export PDF Dokumen Resmi (/inventaris/admin/laporan/pdf)
     public function exportPdf(Request $request)
     {
         $kategori = $request->query('kategori', 'Semua');
@@ -102,7 +103,7 @@ class InventarisLaporanController extends Controller
             'tanggal_cetak' => date('d F Y'),
         ])->setPaper('a4', 'landscape');
 
-        $nama_file = 'Laporan-Inventaris-Lab-' . date('Ymd') . '.pdf';
+        $nama_file = 'Laporan-Stok-ARGHOST-TCG-' . date('Ymd') . '.pdf';
 
         if ($mode === 'stream') {
             return $pdf->stream($nama_file);
@@ -111,7 +112,7 @@ class InventarisLaporanController extends Controller
         return $pdf->download($nama_file);
     }
 
-    // 3. Export Excel / CSV UTF-8 BOM (/tugas-mandiri/admin/laporan/excel)
+    // 3. Export Excel / CSV UTF-8 BOM (/inventaris/admin/laporan/excel)
     public function exportExcel(Request $request)
     {
         $kategori = $request->query('kategori', 'Semua');
@@ -120,7 +121,7 @@ class InventarisLaporanController extends Controller
         $inventaris = $this->ambilDataInventaris($kategori, $kondisi);
         $rekap = $this->hitungRekap($inventaris);
 
-        $nama_file = 'Laporan-Inventaris-Lab-' . date('Ymd') . '.csv';
+        $nama_file = 'Laporan-Stok-ARGHOST-TCG-' . date('Ymd') . '.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -136,12 +137,13 @@ class InventarisLaporanController extends Controller
             // Header Kolom
             fputcsv($handle, [
                 'No',
-                'Kode Aset',
-                'Nama Barang',
+                'Kode Kartu',
+                'Nama Produk',
                 'Kategori',
-                'Supplier',
+                'Set / Booster',
+                'Rarity',
                 'Kondisi',
-                'Jumlah (Unit)',
+                'Stok (Unit)',
                 'Harga Satuan (Rp)',
                 'Total Nilai (Rp)',
             ], ';');
@@ -154,7 +156,8 @@ class InventarisLaporanController extends Controller
                     $row['kode'],
                     $row['nama'],
                     $row['kategori'],
-                    $row['supplier'],
+                    $row['set_booster'],
+                    $row['rarity'],
                     $row['kondisi'],
                     $row['jumlah'],
                     $row['harga'],
@@ -164,11 +167,11 @@ class InventarisLaporanController extends Controller
 
             // Rekapitulasi Total
             fputcsv($handle, [], ';');
-            fputcsv($handle, ['', '', 'TOTAL JENIS BARANG', '', '', '', $rekap['total_jenis'], '', ''], ';');
-            fputcsv($handle, ['', '', 'TOTAL UNIT KESELURUHAN', '', '', '', $rekap['total_unit'], '', ''], ';');
-            fputcsv($handle, ['', '', 'UNIT KONDISI BAIK', '', '', '', $rekap['unit_baik'], '', ''], ';');
-            fputcsv($handle, ['', '', 'UNIT PERLU PERBAIKAN / RUSAK', '', '', '', $rekap['unit_bermasalah'], '', ''], ';');
-            fputcsv($handle, ['', '', 'TOTAL NILAI ASET (Rp)', '', '', '', '', '', $rekap['total_nilai']], ';');
+            fputcsv($handle, ['', '', 'TOTAL JENIS PRODUK', '', '', '', '', $rekap['total_jenis'], '', ''], ';');
+            fputcsv($handle, ['', '', 'TOTAL UNIT STOK', '', '', '', '', $rekap['total_unit'], '', ''], ';');
+            fputcsv($handle, ['', '', 'STOK KONDISI PRIMA (NM/SEALED)', '', '', '', '', $rekap['unit_baik'], '', ''], ';');
+            fputcsv($handle, ['', '', 'STOK NON-PRIMA (LP/DAMAGED)', '', '', '', '', $rekap['unit_bermasalah'], '', ''], ';');
+            fputcsv($handle, ['', '', 'TOTAL NILAI ASET STOK (Rp)', '', '', '', '', '', '', $rekap['total_nilai']], ';');
 
             fclose($handle);
         }, $nama_file, $headers);

@@ -1,6 +1,6 @@
 @extends('tugas_mandiri.layout')
 
-@section('title', 'Dashboard - Inventory System')
+@section('title', 'Dashboard - ARGHOST TCG Admin')
 
 @section('head')
 <style>
@@ -20,9 +20,9 @@
     th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7280; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
     td { padding: 12px; border-bottom: 1px solid #f3f4f6; color: #1f2937; }
     .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; display: inline-block; }
-    .bg-baik { background: #dcfce7; color: #166534; }
-    .bg-perbaikan { background: #fef3c7; color: #92400e; }
-    .bg-rusak { background: #fee2e2; color: #991b1b; }
+    .bg-prima { background: #dcfce7; color: #166534; }
+    .bg-lp { background: #fef3c7; color: #92400e; }
+    .bg-damaged { background: #fee2e2; color: #991b1b; }
     .text-right { text-align: right; }
 </style>
 @endsection
@@ -30,21 +30,21 @@
 @section('content')
 <div class="page-header">
     <h1>Dashboard</h1>
-    <p>Ringkasan inventaris aset Laboratorium Komputer (Database MySQL)</p>
+    <p>Ringkasan stok produk &amp; kartu Yu-Gi-Oh! ARGHOST TCG (Database MySQL)</p>
 </div>
 
 <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-val">{{ $totalJenis }}</div>
-        <div class="stat-label">Total Jenis Barang</div>
+        <div class="stat-label">Total Jenis Produk</div>
     </div>
     <div class="stat-card green">
         <div class="stat-val">Rp {{ number_format($totalNilaiAset, 0, ',', '.') }}</div>
-        <div class="stat-label">Total Nilai Aset</div>
+        <div class="stat-label">Total Nilai Stok</div>
     </div>
     <div class="stat-card red">
         <div class="stat-val">{{ $perluPerhatian }}</div>
-        <div class="stat-label">Perlu Perbaikan / Stok Menipis</div>
+        <div class="stat-label">Stok Menipis / Damaged</div>
     </div>
     <div class="stat-card blue">
         <div class="stat-val">{{ $totalUnit }} Unit</div>
@@ -54,16 +54,16 @@
 
 <div class="card">
     <div class="card-head">
-        <h2>Barang Inventaris Terbaru</h2>
+        <h2>Produk &amp; Kartu Terbaru</h2>
         <a href="{{ url('/inventaris/admin/stok') }}">Kelola Semua &rarr;</a>
     </div>
     <table>
         <thead>
             <tr>
                 <th>Kode</th>
-                <th>Nama Barang</th>
-                <th>Kategori</th>
-                <th>Supplier</th>
+                <th>Nama Produk</th>
+                <th>Kategori &amp; Set</th>
+                <th>Rarity</th>
                 <th>Stok</th>
                 <th>Kondisi</th>
                 <th class="text-right">Total Nilai</th>
@@ -74,16 +74,16 @@
                 <tr>
                     <td><b>{{ $item->kode }}</b></td>
                     <td>{{ $item->nama }}</td>
-                    <td>{{ $item->kategori }}</td>
-                    <td>{{ $item->supplier ?? '-' }}</td>
+                    <td>{{ $item->kategori }} <small style="color:#6b7280;">({{ $item->set_booster ?? '-' }})</small></td>
+                    <td>{{ $item->rarity ?? '-' }}</td>
                     <td>{{ $item->stok }} Unit</td>
                     <td>
-                        @if ($item->kondisi === 'Baik')
-                            <span class="badge bg-baik">Baik</span>
-                        @elseif ($item->kondisi === 'Perlu Perbaikan')
-                            <span class="badge bg-perbaikan">Perlu Perbaikan</span>
+                        @if (in_array($item->kondisi, ['Near Mint', 'Brand New Sealed']))
+                            <span class="badge bg-prima">{{ $item->kondisi }}</span>
+                        @elseif ($item->kondisi === 'Lightly Played')
+                            <span class="badge bg-lp">{{ $item->kondisi }}</span>
                         @else
-                            <span class="badge bg-rusak">Rusak</span>
+                            <span class="badge bg-damaged">{{ $item->kondisi }}</span>
                         @endif
                     </td>
                     <td class="text-right"><b>Rp {{ number_format($item->stok * $item->harga, 0, ',', '.') }}</b></td>
@@ -102,16 +102,16 @@
         <thead>
             <tr>
                 <th>Kategori</th>
-                <th>Jumlah Jenis</th>
+                <th>Jumlah Produk</th>
                 <th>Total Unit</th>
-                <th class="text-right">Total Nilai Aset</th>
+                <th class="text-right">Total Nilai Stok</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($kategoriRingkasan as $kat)
                 <tr>
                     <td><b>{{ $kat['kategori'] }}</b></td>
-                    <td>{{ $kat['jenis'] }} Jenis</td>
+                    <td>{{ $kat['jenis'] }} Produk</td>
                     <td>{{ $kat['unit'] }} Unit</td>
                     <td class="text-right">Rp {{ number_format($kat['nilai'], 0, ',', '.') }}</td>
                 </tr>
