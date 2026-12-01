@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\InventarisItem;
+use App\Models\TcgAttribute;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -158,5 +159,40 @@ class LaporanTest extends TestCase
         $this->get('/inventaris/admin/stok/KODE-PALSU-999')
             ->assertStatus(404)
             ->assertSee('tidak ditemukan');
+    }
+
+    public function test_tugas_mandiri_kelola_kategori_set_dan_rarity(): void
+    {
+        $admin = User::where('username', 'admin')->first();
+        $this->actingAs($admin);
+
+        $this->get('/inventaris/admin/atribut')
+            ->assertStatus(200)
+            ->assertSee('Kategori Produk')
+            ->assertSee('Quarter Century Secret Rare');
+
+        // Tambah kategori & rarity baru
+        $this->post('/inventaris/admin/atribut', [
+            'type' => 'kategori',
+            'name' => 'Playmat',
+        ])->assertRedirect('/inventaris/admin/atribut');
+
+        $this->post('/inventaris/admin/atribut', [
+            'type' => 'rarity',
+            'name' => 'Prismatic Secret Rare',
+        ])->assertRedirect('/inventaris/admin/atribut');
+
+        $this->assertDatabaseHas('tcg_attributes', ['type' => 'kategori', 'name' => 'Playmat']);
+        $this->assertDatabaseHas('tcg_attributes', ['type' => 'rarity', 'name' => 'Prismatic Secret Rare']);
+
+        // Pastikan muncul di dropdown Produk & Stok dan Filter Laporan
+        $this->get('/inventaris/admin/stok')->assertSee('Playmat')->assertSee('Prismatic Secret Rare');
+        $this->get('/inventaris/admin/laporan')->assertSee('Playmat');
+
+        // Hapus kategori baru
+        $attr = TcgAttribute::where('name', 'Playmat')->first();
+        $this->delete('/inventaris/admin/atribut/' . $attr->id)
+            ->assertRedirect('/inventaris/admin/atribut');
+        $this->assertDatabaseMissing('tcg_attributes', ['id' => $attr->id]);
     }
 }

@@ -51,11 +51,9 @@
             <label><b>Kategori:</b></label>
             <select name="kategori">
                 <option value="Semua" {{ $kategori_aktif == 'Semua' ? 'selected' : '' }}>Semua Kategori</option>
-                <option value="Singles" {{ $kategori_aktif == 'Singles' ? 'selected' : '' }}>Singles</option>
-                <option value="Sealed Box" {{ $kategori_aktif == 'Sealed Box' ? 'selected' : '' }}>Sealed Box</option>
-                <option value="Booster Pack" {{ $kategori_aktif == 'Booster Pack' ? 'selected' : '' }}>Booster Pack</option>
-                <option value="Core Deck" {{ $kategori_aktif == 'Core Deck' ? 'selected' : '' }}>Core Deck</option>
-                <option value="Accessories" {{ $kategori_aktif == 'Accessories' ? 'selected' : '' }}>Accessories</option>
+                @foreach ($kategoris as $kat)
+                    <option value="{{ $kat }}" {{ $kategori_aktif == $kat ? 'selected' : '' }}>{{ $kat }}</option>
+                @endforeach
             </select>
 
             <label><b>Kondisi:</b></label>

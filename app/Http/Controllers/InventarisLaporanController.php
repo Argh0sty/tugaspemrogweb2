@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\InventarisItem;
+use App\Models\TcgAttribute;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -82,6 +83,7 @@ class InventarisLaporanController extends Controller
             'kategori_aktif' => $kategori,
             'kondisi_aktif' => $kondisi,
             'rekap' => $rekap,
+            'kategoris' => TcgAttribute::where('type', 'kategori')->orderBy('id')->pluck('name'),
         ]);
     }
 

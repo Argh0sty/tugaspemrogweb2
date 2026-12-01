@@ -42,6 +42,10 @@ Route::prefix('inventaris')->group(function () {
         Route::put('/stok/{item}', [InventarisAdminController::class, 'update']);
         Route::delete('/stok/{item}', [InventarisAdminController::class, 'destroy']);
 
+        Route::get('/atribut', [InventarisAdminController::class, 'attributesIndex']);
+        Route::post('/atribut', [InventarisAdminController::class, 'attributesStore']);
+        Route::delete('/atribut/{attribute}', [InventarisAdminController::class, 'attributesDestroy']);
+
         Route::get('/laporan', [InventarisLaporanController::class, 'index']);
         Route::get('/laporan/pdf', [InventarisLaporanController::class, 'exportPdf']);
         Route::get('/laporan/excel', [InventarisLaporanController::class, 'exportExcel']);

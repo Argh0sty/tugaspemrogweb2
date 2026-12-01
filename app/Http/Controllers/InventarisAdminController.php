@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\InventarisItem;
+use App\Models\TcgAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -43,6 +44,9 @@ class InventarisAdminController extends Controller
         return view('tugas_mandiri.inventaris', [
             'items' => $items,
             'totalStokHabis' => $items->where('stok', '<=', 0)->count(),
+            'kategoris' => TcgAttribute::where('type', 'kategori')->orderBy('id')->pluck('name'),
+            'sets' => TcgAttribute::where('type', 'set_booster')->orderBy('id')->pluck('name'),
+            'rarities' => TcgAttribute::where('type', 'rarity')->orderBy('id')->pluck('name'),
         ]);
     }
 
@@ -138,5 +142,45 @@ class InventarisAdminController extends Controller
                 'pesan_error' => $e->getMessage(),
             ]);
         }
+    }
+
+    public function attributesIndex()
+    {
+        return view('tugas_mandiri.atribut', [
+            'kategoris' => TcgAttribute::where('type', 'kategori')->orderBy('id')->get(),
+            'sets' => TcgAttribute::where('type', 'set_booster')->orderBy('id')->get(),
+            'rarities' => TcgAttribute::where('type', 'rarity')->orderBy('id')->get(),
+        ]);
+    }
+
+    public function attributesStore(Request $request)
+    {
+        $validated = $request->validate([
+            'type' => ['required', 'in:kategori,set_booster,rarity'],
+            'name' => ['required', 'string', 'max:100'],
+        ]);
+
+        $exists = TcgAttribute::where('type', $validated['type'])
+            ->where('name', $validated['name'])
+            ->exists();
+
+        if ($exists) {
+            return redirect('/inventaris/admin/atribut')
+                ->withErrors(['name' => "Data '{$validated['name']}' sudah ada."]);
+        }
+
+        TcgAttribute::create($validated);
+
+        return redirect('/inventaris/admin/atribut')
+            ->with('success', "Berhasil menambahkan '{$validated['name']}'.");
+    }
+
+    public function attributesDestroy(TcgAttribute $attribute)
+    {
+        $name = $attribute->name;
+        $attribute->delete();
+
+        return redirect('/inventaris/admin/atribut')
+            ->with('success', "Berhasil menghapus '{$name}'.");
     }
 }

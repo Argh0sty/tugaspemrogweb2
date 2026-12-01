@@ -83,6 +83,11 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ url('/inventaris/admin/atribut') }}" class="nav-link {{ request()->is('inventaris/admin/atribut*') ? 'active' : '' }}">
+                        <span>Kategori &amp; Set</span>
+                    </a>
+                </li>
+                <li>
                     <a href="{{ url('/inventaris/admin/laporan') }}" class="nav-link {{ request()->is('inventaris/admin/laporan*') ? 'active' : '' }}">
                         <span>Laporan &amp; Export</span>
                     </a>

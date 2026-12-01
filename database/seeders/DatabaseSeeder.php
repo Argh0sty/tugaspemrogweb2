@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\InventarisItem;
+use App\Models\TcgAttribute;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -140,6 +141,29 @@ class DatabaseSeeder extends Seeder
 
         foreach ($items as $item) {
             InventarisItem::updateOrCreate(['kode' => $item['kode']], $item);
+        }
+
+        $attributes = [
+            'kategori' => ['Sealed Box', 'Booster Pack', 'Core Deck', 'Singles', 'Accessories'],
+            'set_booster' => ['Chaos Origin AE', 'Buster Protocol', 'Rarity Collection 2', 'Accessories'],
+            'rarity' => [
+                'Normal',
+                'Normal Parallel',
+                'Rare',
+                'Super Rare',
+                'Ultra Rare',
+                'Secret Rare',
+                'Ultimate Rare',
+                'Collector Rare',
+                'Extra Secret Rare',
+                'Quarter Century Secret Rare',
+            ],
+        ];
+
+        foreach ($attributes as $type => $names) {
+            foreach ($names as $name) {
+                TcgAttribute::updateOrCreate(['type' => $type, 'name' => $name]);
+            }
         }
     }
 }

@@ -56,20 +56,17 @@
             <div class="form-group">
                 <label>Kategori *</label>
                 <select name="kategori" required>
-                    <option value="Singles">Singles</option>
-                    <option value="Sealed Box">Sealed Box</option>
-                    <option value="Booster Pack">Booster Pack</option>
-                    <option value="Core Deck">Core Deck</option>
-                    <option value="Accessories">Accessories</option>
+                    @foreach ($kategoris as $kat)
+                        <option value="{{ $kat }}">{{ $kat }}</option>
+                    @endforeach
                 </select>
             </div>
             <div class="form-group">
                 <label>Set / Booster</label>
                 <select name="set_booster">
-                    <option value="Chaos Origin AE">Chaos Origin AE</option>
-                    <option value="Buster Protocol">Buster Protocol</option>
-                    <option value="Rarity Collection 2">Rarity Collection 2</option>
-                    <option value="Accessories">Accessories</option>
+                    @foreach ($sets as $set)
+                        <option value="{{ $set }}">{{ $set }}</option>
+                    @endforeach
                 </select>
             </div>
         </div>
@@ -78,14 +75,9 @@
             <div class="form-group">
                 <label>Rarity</label>
                 <select name="rarity">
-                    <option value="Normal">Normal</option>
-                    <option value="Rare">Rare</option>
-                    <option value="Super Rare">Super Rare</option>
-                    <option value="Ultra Rare">Ultra Rare</option>
-                    <option value="Secret Rare">Secret Rare</option>
-                    <option value="Ultimate Rare">Ultimate Rare</option>
-                    <option value="Collector Rare">Collector Rare</option>
-                    <option value="Quarter Century Secret Rare">Quarter Century Secret Rare</option>
+                    @foreach ($rarities as $rar)
+                        <option value="{{ $rar }}">{{ $rar }}</option>
+                    @endforeach
                 </select>
             </div>
             <div class="form-group">
