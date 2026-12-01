@@ -116,6 +116,11 @@
         @endif
 
         @yield('content')
+
+        <footer class="no-print" style="margin-top: 28px; padding-top: 14px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; display: flex; justify-content: space-between;">
+            <span>Sistem Informasi Inventaris Lab Komputer</span>
+            <span>Laravel &amp; MySQL &bull; v1.0</span>
+        </footer>
     </main>
 </body>
 </html>
