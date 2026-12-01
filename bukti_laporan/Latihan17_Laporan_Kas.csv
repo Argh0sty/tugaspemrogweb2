@@ -1,0 +1,10 @@
+﻿No;"Kode Transaksi";Tanggal;Keterangan;Kategori;"Nominal (Rp)"
+1;TRX-001;2026-11-01;"Iuran Kas Anggota Bulan November";Pemasukan;1500000
+2;TRX-002;2026-11-05;"Pembelian Spanduk & ATK Workshop Laravel";Pengeluaran;450000
+3;TRX-003;2026-11-10;"Dana Sponsorship Seminar Nasional IT";Pemasukan;3000000
+4;TRX-004;2026-11-14;"Konsumsi Pemateri dan Panitia Workshop";Pengeluaran;850000
+5;TRX-005;2026-11-18;"Sewa Peralatan Sound System & Dokumentasi";Pengeluaran;600000
+
+;;;"TOTAL PEMASUKAN";;4500000
+;;;"TOTAL PENGELUARAN";;1900000
+;;;"SALDO AKHIR";;2600000
