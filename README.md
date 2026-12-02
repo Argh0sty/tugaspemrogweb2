@@ -4,7 +4,7 @@ Proyek aplikasi web Laravel yang mencakup implementasi **Error Handling & Automa
 
 ## Identitas Pembuat
 - **Nama:** Argo Satrio Bagaskoro (`Argh0sty`)
-- **NIM:** *(Isi NIM kamu di sini)*
+- **NIM:** *231011401826*
 - **Program Studi:** Teknik Informatika
 
 ## Fitur Utama
